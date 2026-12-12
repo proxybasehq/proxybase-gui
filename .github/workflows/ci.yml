@@ -22,7 +22,7 @@ jobs:
           - ubuntu-latest
           - ubuntu-24.04-arm
           - windows-latest
-          - macos-14
+          - macos-15
 
     steps:
       - name: Checkout proxybase-gui
@@ -69,7 +69,7 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.os == 'macos-14' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+          targets: ${{ matrix.os == 'macos-15' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
 
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
@@ -81,8 +81,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build desktop app (no bundle)
-        if: matrix.os != 'macos-14'
+        if: matrix.os != 'macos-15'
         run: pnpm tauri build --debug --no-bundle 
       - name: Build desktop app (no bundle - macOS universal)
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-15'
         run: pnpm tauri build --debug --no-bundle --target universal-apple-darwin 

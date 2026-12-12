@@ -24,7 +24,7 @@ jobs:
           # the aarch64 proxybase-tunneld sidecar natively.
           - ubuntu-24.04-arm
           - windows-latest
-          - macos-14
+          - macos-15
 
     steps:
       - name: Checkout proxybase-gui
@@ -76,7 +76,7 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.os == 'macos-14' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+          targets: ${{ matrix.os == 'macos-15' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
 
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
@@ -116,13 +116,13 @@ jobs:
           }
 
       - name: Build release bundles
-        if: matrix.os != 'macos-14'
+        if: matrix.os != 'macos-15'
         run: pnpm tauri build
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       - name: Build release bundles (macOS universal)
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-15'
         run: pnpm tauri build --target universal-apple-darwin
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
