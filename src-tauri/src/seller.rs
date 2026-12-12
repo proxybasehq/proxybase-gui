@@ -467,10 +467,13 @@ async fn try_single_path_connection<R: tauri::Runtime + 'static>(
     // Bound the whole WS handshake (TCP + TLS + HTTP upgrade). The backend can
     // stall at any stage; without a timeout the path loop wedges with a socket
     // held open forever.
+    //
+    // Never include `ws_url` in these errors: it carries `?token=...` and the
+    // strings are emitted to the frontend and written to logs.
     let (ws, _) = tokio::time::timeout(Duration::from_secs(15), connect_async(ws_url))
         .await
-        .map_err(|_| format!("WS connect {}: timed out after 15s", ws_url))?
-        .map_err(|e| format!("WS connect {}: {}", ws_url, e))?;
+        .map_err(|_| "WS connect: timed out after 15s".to_string())?
+        .map_err(|e| format!("WS connect: {}", e))?;
 
     let (mut ws_sink, mut ws_stream) = ws.split();
 
@@ -776,10 +779,11 @@ async fn try_multiplexed_tunnel_connection<R: tauri::Runtime + 'static>(
         return Err("No session token — please login first.".to_string());
     }
 
+    // Do not include `ws_url` in errors — it contains the session token.
     let (ws, _) = tokio::time::timeout(Duration::from_secs(15), connect_async(ws_url))
         .await
-        .map_err(|_| format!("WS connect {}: timed out after 15s", ws_url))?
-        .map_err(|e| format!("WS connect {}: {}", ws_url, e))?;
+        .map_err(|_| "WS connect: timed out after 15s".to_string())?
+        .map_err(|e| format!("WS connect: {}", e))?;
 
     let (mut ws_sink, mut ws_stream) = ws.split();
 
