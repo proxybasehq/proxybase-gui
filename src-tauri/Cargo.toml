@@ -1,6 +1,6 @@
 [package]
 name = "proxybase-gui"
-version = "0.1.105"
+version = "0.1.106"
 description = "ProxyBase desktop GUI built with Tauri"
 authors = ["ProxyBase Team"]
 edition = "2021"
